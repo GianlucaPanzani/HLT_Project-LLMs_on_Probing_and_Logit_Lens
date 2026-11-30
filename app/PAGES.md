@@ -57,7 +57,7 @@ Filenames and titles below are reserved; they are not an availability inventory.
 | `05_Linear_vs_MLP.py` | Linear vs MLP | Gianluca |
 | `06_Pooling.py` | Pooling | Gianluca |
 | `07_UPOS_and_Tokens.py` | UPOS and Tokens | Matteo |
-| `08_mGPT_UPOS_and_Tokens.py` | mGPT UPOS and Tokens | Arcangelo |
+| `08_mGPT_UPOS_and_Tokens.py` | mGPT UPOS and Tokens | Arcangelo (data); page by Marcin |
 | `09_Prediction_Lab.py` | Prediction Lab | Arcangelo; optional A6 |
 
 For A6, UI composition belongs in `09_Prediction_Lab.py`. Reusable orchestration

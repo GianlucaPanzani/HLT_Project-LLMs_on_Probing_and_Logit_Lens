@@ -51,6 +51,16 @@ GLOSSARY: dict[str, str] = {
 }
 
 PAGE_GUIDES: dict[str, str] = {
+    "upos_tokens": (
+        "- A **lens** reads each layer as if it were the last one and takes its top-1 next-token guess. The mGPT run "
+        "uses the **tuned lens** (a small translator trained per layer), so the reference models use it too.\n"
+        "- **Exact token** (solid): the guess is the true next token.\n"
+        "- **Word category** (dashed): the guess is mapped to a part of speech with a lexicon built on the training "
+        "treebank (EWT for English, ISDT for Italian) and compared with the next word's gold UPOS.\n"
+        "- If the dashed curve climbs earlier than the solid one, the model knows *what kind* of word comes next "
+        "before it knows *which* word.\n"
+        "- The table marks the first layer where each curve reaches 90% of its own peak."
+    ),
     "lens": (
         "- Each **row** is a layer (0 = input embeddings, top = final layer), each **column** a position in "
         "the sentence: the model reads the word on the left of the arrow and must predict the word on the right.\n"
@@ -146,6 +156,7 @@ DEMO_ROUTE: tuple[tuple[str, str], ...] = (
     ("Linear vs MLP", "Does a more powerful probe find more grammar, or just memorise more?"),
     ("Compression", "Does a distilled 6-layer model keep the teacher's layer hierarchy?"),
     ("Crossling", "Does grammar sit at a different depth in Italian than in English?"),
+    ("mGPT UPOS and Tokens", "Does a multilingual GPT settle the kind of next word before the word itself, in both languages?"),
 )
 
 SUMMARY_PATH: Path = ROOT / "results" / "summary" / "cog.parquet"

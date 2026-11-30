@@ -396,6 +396,10 @@ def _readable_delta_view(view: pd.DataFrame) -> pd.DataFrame:
         readable["eval_set"] = readable["eval_set"].map(lambda key: EVAL_SETS.get(key, key))
     if "kind" in readable.columns:
         readable["kind"] = readable["kind"].map(lambda kind: {"paired": "two models"}.get(kind, kind))
+    for column in ("cog_norm_en_mean", "cog_norm_it_mean", "delta_cog_mean", "delta_cog_std"):
+        if column in readable.columns:
+            # None (single seed) -> NaN, shown as an empty cell instead of the text "None".
+            readable[column] = pd.to_numeric(readable[column], errors="coerce")
     return readable
 
 
@@ -405,5 +409,9 @@ def _pair_display_name(pair: str) -> str:
     except (KeyError, ValueError):
         return pair
     if spec.kind == "paired":
-        return f"{model_label(spec.en_model).split(' (')[0]} / {model_label(spec.it_model).split(' (')[0]}"
+        english = model_label(spec.en_model).split(" (")[0]
+        italian = model_label(spec.it_model).split(" (")[0]
+        if italian.startswith(english):
+            return f"{english} (EN / IT)"
+        return f"{english} / {italian}"
     return model_label(spec.en_model).split(" (")[0]

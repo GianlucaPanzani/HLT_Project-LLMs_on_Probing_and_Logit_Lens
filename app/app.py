@@ -16,6 +16,7 @@ _ICONS = {
     "Compression": ":material/compress:",
     "Crossling": ":material/translate:",
     "Linear_vs_MLP": ":material/compare_arrows:",
+    "mGPT_UPOS_and_Tokens": ":material/language:",
 }
 
 _pages_dir = Path(__file__).parent / "pages"
