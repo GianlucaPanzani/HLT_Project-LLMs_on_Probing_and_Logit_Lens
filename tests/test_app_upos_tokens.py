@@ -9,6 +9,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
+pytest.importorskip("streamlit")
+pytest.importorskip("plotly")
+pytest.importorskip("matplotlib")
+
 ROOT = Path(__file__).resolve().parents[1]
 APP_DIR = ROOT / "app"
 PAGE = APP_DIR / "pages" / "08_mGPT_UPOS_and_Tokens.py"
