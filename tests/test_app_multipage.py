@@ -49,7 +49,7 @@ def test_pages_sorted_by_number():
 
 def test_app_does_not_import_tabs():
     """app/app.py must not import tabs.* or pages.* at the module level."""
-    app_src = (APP_DIR / "app.py").read_text()
+    app_src = (APP_DIR / "app.py").read_text(encoding="utf-8")
     tree = ast.parse(app_src)
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -67,7 +67,7 @@ def test_app_does_not_import_tabs():
 
 def test_app_uses_st_navigation():
     """app/app.py must call st.navigation and st.Page (A5 router API)."""
-    app_src = (APP_DIR / "app.py").read_text()
+    app_src = (APP_DIR / "app.py").read_text(encoding="utf-8")
     assert "st.navigation" in app_src, "app.py does not use st.navigation"
     assert "st.Page" in app_src, "app.py does not use st.Page"
     assert "st.tabs" not in app_src, "app.py still uses st.tabs — must use sidebar navigation"
@@ -84,7 +84,7 @@ def test_synthetic_router_discovers_fifth_page_and_executes_lazily(tmp_path):
     from streamlit.testing.v1 import AppTest
 
     router_copy = tmp_path / "app.py"
-    router_copy.write_text((APP_DIR / "app.py").read_text())
+    router_copy.write_text((APP_DIR / "app.py").read_text(encoding="utf-8"), encoding="utf-8")
 
     pages_dir = tmp_path / "pages"
     pages_dir.mkdir()
@@ -107,14 +107,14 @@ def test_synthetic_router_discovers_fifth_page_and_executes_lazily(tmp_path):
     at.run()
     assert not at.exception
     assert [t.value for t in at.title] == ["First"]
-    executed = log_file.read_text().splitlines()
+    executed = log_file.read_text(encoding="utf-8").splitlines()
     assert executed == ["1"], f"Expected lazy execution of page 1 only, got: {executed}"
 
     # Switch to the synthetic 5th page using st.switch_page via session/page run
     at.switch_page("pages/05_Fifth.py").run()
     assert not at.exception
     assert [t.value for t in at.title] == ["Fifth"]
-    executed = log_file.read_text().splitlines()
+    executed = log_file.read_text(encoding="utf-8").splitlines()
     assert executed == ["1", "5"], f"Expected only pages 1 and 5 to execute, got: {executed}"
 
 
@@ -159,7 +159,7 @@ def test_probing_tab_does_not_load_torch():
 )
 def test_page_has_ui_body_and_imports_helpers(page_name: str):
     """Page files must contain direct st.* widget calls and import helpers from tabs."""
-    page_src = (PAGES_DIR / page_name).read_text()
+    page_src = (PAGES_DIR / page_name).read_text(encoding="utf-8")
     assert "st." in page_src, f"{page_name} has no st.* calls — it must contain the UI body."
     assert "from tabs." in page_src or "import tabs." in page_src, (
         f"{page_name} does not import any helper from app/tabs/."
@@ -172,7 +172,7 @@ def test_page_has_ui_body_and_imports_helpers(page_name: str):
 )
 def test_tab_helper_has_no_render(tab_name: str):
     """Migrated helper modules under app/tabs/ must not keep a UI render() function."""
-    tree = ast.parse((APP_DIR / "tabs" / tab_name).read_text())
+    tree = ast.parse((APP_DIR / "tabs" / tab_name).read_text(encoding="utf-8"))
     top_defs = {node.name for node in tree.body if isinstance(node, ast.FunctionDef)}
     assert "render" not in top_defs, f"app/tabs/{tab_name} still defines render()."
 
@@ -266,7 +266,7 @@ def test_pages_md_exists():
     """app/PAGES.md must exist and document the page filenames."""
     pages_md = APP_DIR / "PAGES.md"
     assert pages_md.is_file(), "app/PAGES.md is missing."
-    content = pages_md.read_text()
+    content = pages_md.read_text(encoding="utf-8")
     for name in ("01_Lens_Heatmap.py", "02_Probing.py", "03_Compression.py", "04_Crossling.py"):
         assert name in content, f"app/PAGES.md does not mention {name}."
 
@@ -286,4 +286,4 @@ def test_page_is_valid_python(page_name: str):
     page_path = PAGES_DIR / page_name
     if not page_path.is_file():
         pytest.skip(f"{page_name} not found.")
-    ast.parse(page_path.read_text())
+    ast.parse(page_path.read_text(encoding="utf-8"))

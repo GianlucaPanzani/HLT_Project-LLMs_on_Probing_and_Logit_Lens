@@ -49,6 +49,7 @@ Filenames and titles below are reserved; they are not an availability inventory.
 
 | Filename under `app/pages/` | Sidebar title | Owner |
 | :-- | :-- | :-- |
+| `00_Home.py` | Home (default page) | Marcin |
 | `01_Lens_Heatmap.py` | Lens Heatmap | Matteo |
 | `02_Probing.py` | Probing | Gianluca |
 | `03_Compression.py` | Compression | Filippo |
@@ -56,7 +57,7 @@ Filenames and titles below are reserved; they are not an availability inventory.
 | `05_Linear_vs_MLP.py` | Linear vs MLP | Gianluca |
 | `06_Pooling.py` | Pooling | Gianluca |
 | `07_UPOS_and_Tokens.py` | UPOS and Tokens | Matteo |
-| `08_mGPT_UPOS_and_Tokens.py` | mGPT UPOS and Tokens | Arcangelo |
+| `08_mGPT_UPOS_and_Tokens.py` | mGPT UPOS and Tokens | Arcangelo (data); page by Marcin |
 | `09_Prediction_Lab.py` | Prediction Lab | Arcangelo; optional A6 |
 
 For A6, UI composition belongs in `09_Prediction_Lab.py`. Reusable orchestration
@@ -71,3 +72,14 @@ rendering. Test widgets and displayed messages by executing the page file with
 Streamlit's test harness. A5 tests filename discovery and execution of only the
 selected page, including a synthetic additional page and missing-artifact cases.
 Moving UI code must preserve the existing helper behavior and result formats.
+
+## Shared look (UI polish)
+
+- `.streamlit/config.toml` (repository root) sets the theme; start Streamlit from the root so it is read.
+- `app/tabs/ui.py` holds the shared vocabulary: display names (`MODEL_LABELS`, `model_label`), page guides
+  (`PAGE_GUIDES`, shown in each page's "How to read this page" expander), the glossary and the home-page findings
+  (each one cites its `docs/results/` source). Model colours live in `src/viz/palette.py`, so pages and plots agree.
+- `app/tabs/lens_insights.py` adds the lens page's example sentences and the "When does the model make up its mind?"
+  read-out (first layer from which the final prediction no longer changes).
+- New pages: add a one-line question under the title and a "How to read this page" expander with a `PAGE_GUIDES` entry.
+

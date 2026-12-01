@@ -8,6 +8,7 @@ from plotly.subplots import make_subplots
 
 from lib.metrics import relative_depth, selectivity
 from lib.registry import list_models
+from viz.palette import MODEL_COLORS, PROBE_COLORS
 
 
 def plot_layer_curves(
@@ -121,7 +122,7 @@ def plot_layer_curves(
         }
         layers = means.index.to_numpy()
         positions = relative_depth(layers, num_layers) if x == "tau" else layers
-        color = qualitative.Plotly[registered_models.index(model) % len(qualitative.Plotly)]
+        color = MODEL_COLORS.get(model) or qualitative.Plotly[registered_models.index(model) % len(qualitative.Plotly)]
         figure.add_trace(go.Scatter(
             x=positions,
             y=values[metric],
@@ -169,6 +170,9 @@ def plot_layer_curves(
     return figure
 
 
+_PANEL_NAMES = {"bert": "BERT", "gpt2": "GPT-2"}
+
+
 def plot_probe_comparison(
     comparison: pd.DataFrame, summary: pd.DataFrame, *, x: str = "layer",
 ) -> go.Figure:
@@ -198,14 +202,14 @@ def plot_probe_comparison(
     figure = make_subplots(
         rows=2,
         cols=3,
-        subplot_titles=[f"{model.upper()} · {label}" for model in models for label in labels],
+        subplot_titles=[f"{_PANEL_NAMES.get(model, model.upper())} · {label}" for model in models for label in labels],
         horizontal_spacing=0.07,
         vertical_spacing=0.18,
     )
     for row, model in enumerate(models, start=1):
         curves = comparison.loc[comparison["model"].eq(model)].sort_values("layer")
         for probe_index, probe in enumerate(("linear", "mlp")):
-            color = qualitative.Plotly[probe_index]
+            color = PROBE_COLORS.get(probe) or qualitative.Plotly[probe_index]
             dash = "solid" if probe == "linear" else "dash"
             for col, (metric, label) in enumerate(zip(metrics, labels), start=1):
                 figure.add_trace(
@@ -217,7 +221,7 @@ def plot_probe_comparison(
                         legendgroup=probe,
                         showlegend=row == 1 and col == 1,
                         line={"color": color, "dash": dash},
-                        hovertemplate=f"{model} · {probe}<br>{x}=%{{x}}<br>{label}=%{{y:.4f}}<extra></extra>",
+                        hovertemplate=f"{model} · {probe}<br>{x}=%{{x{':.2f' if x == 'tau' else ''}}}<br>{label}=%{{y:.4f}}<extra></extra>",
                     ),
                     row=row,
                     col=col,
@@ -232,11 +236,11 @@ def plot_probe_comparison(
                     x=float(cog), line_color=color, line_dash=dash, line_width=1,
                     row=row, col=3,
                 )
-                # Fixed, separate label rows avoid collisions when CoGs are close.
+                # Fixed, separate label rows in the empty lower-right corner avoid collisions with the curves.
                 figure.add_annotation(
-                    x=0.98, y=0.98 - 0.13 * probe_index,
-                    xref="x domain", yref="y domain", xanchor="right", yanchor="top",
-                    text=f"{probe} {cog_column}={cog:.3f}",
+                    x=0.98, y=0.04 + 0.13 * (1 - probe_index),
+                    xref="x domain", yref="y domain", xanchor="right", yanchor="bottom",
+                    text=f"{probe} {cog_column} = {cog:.2f}" if cog_column == "cog" else f"{probe} {cog_column} = {cog:.3f}",
                     font={"color": color}, bgcolor="rgba(255,255,255,0.85)",
                     showarrow=False, row=row, col=3,
                 )

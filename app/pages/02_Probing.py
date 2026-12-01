@@ -18,11 +18,18 @@ from tabs.probing import (
     _plot_curves,
     _select_results,
 )
+from tabs.takeaways import TAKEAWAY_ICON, probing_takeaway
+from tabs.ui import PAGE_GUIDES, TREEBANK_LABELS, model_label
 
 from lib.registry import list_models
 
 st.title("Probing")
-st.caption("Run locally with: `PYTHONPATH=src streamlit run app/app.py`")
+st.markdown(
+    "Can a simple classifier read each word's **part of speech** from a frozen layer? "
+    "Compare models, probes and random-weight baselines layer by layer."
+)
+with st.expander("How to read this page"):
+    st.markdown(PAGE_GUIDES["probing"])
 
 paths = sorted(PROBING_DIR.glob("*.parquet"))
 if not paths:
@@ -56,6 +63,7 @@ if not available_models:
 models = st.multiselect(
     "Models",
     available_models,
+    format_func=model_label,
     default=[model for model in ("bert", "gpt2") if model in available_models] or available_models[:1],
     key="probing_models",
 )
@@ -65,6 +73,7 @@ with col_probe:
     probe = st.selectbox(
         "Probe",
         ("linear", "mlp"),
+        format_func={"linear": "Linear", "mlp": "MLP (one hidden layer)"}.get,
         key="probing_probe",
     )
 with col_init:
@@ -78,13 +87,14 @@ with col_pooling:
         "Pooling",
         ("auto", "first", "mean", "last"),
         key="probing_pooling",
-        format_func=lambda value: "Task default" if value == "auto" else value,
+        format_func=lambda value: "Task default" if value == "auto" else f"{value.capitalize()} subword",
         help="Task default uses last pooling for decoder upos_next, first otherwise.",
     )
 with col_eval:
     eval_treebank = st.selectbox(
         "Eval treebank",
         ("ewt", "pud_en", "isdt", "pud_it"),
+        format_func=lambda value: TREEBANK_LABELS.get(value, value),
         key="probing_eval_treebank",
     )
 
@@ -93,12 +103,14 @@ with col_task:
     task = st.selectbox(
         "Task",
         list(CONTROL_TASKS),
+        format_func={"upos": "Current word's UPOS", "upos_next": "Next word's UPOS"}.get,
         key="probing_task",
     )
 with col_x:
     x = st.selectbox(
         "X axis",
         ("tau", "layer"),
+        format_func={"tau": "Relative depth (τ)", "layer": "Layer"}.get,
         key="probing_x",
     )
 with col_metric:
@@ -125,8 +137,8 @@ for model in models:
     for initialization in INITIALIZATIONS[init]:
         if selected.loc[selected["model"].eq(model) & selected["init"].eq(initialization)].empty:
             st.info(
-                f"No {task} results for {model} · {initialization} "
-                "with the selected probe, pooling and treebank."
+                f"No results for {model_label(model)} with {initialization} weights "
+                "for this task, probe, pooling and treebank."
             )
 if selected.empty:
     st.stop()
@@ -137,6 +149,9 @@ except ValueError as err:
     st.error(f"Could not plot probing results: {err}")
     st.stop()
 
+takeaway = probing_takeaway(figure, METRICS[metric], metric)
+if takeaway:
+    st.success(takeaway, icon=TAKEAWAY_ICON)
 st.plotly_chart(
     figure,
     width="stretch",
@@ -183,9 +198,15 @@ merged = merged.loc[merged["_merge"].eq("both")]
 if merged.empty:
     st.stop()
 
+table = merged[["model", "init", "pooling", "cog_norm"]].assign(model=merged["model"].map(model_label))
 st.dataframe(
-    merged[["model", "init", "pooling", "cog_norm"]],
-    column_config={"cog_norm": st.column_config.NumberColumn("CoG_norm", format="%.4f")},
+    table,
+    column_config={
+        "model": st.column_config.TextColumn("Model"),
+        "init": st.column_config.TextColumn("Weights"),
+        "pooling": st.column_config.TextColumn("Subword pooling"),
+        "cog_norm": st.column_config.NumberColumn("CoG_norm", format="%.3f"),
+    },
     hide_index=True,
     width="stretch",
 )

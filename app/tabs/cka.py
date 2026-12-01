@@ -104,3 +104,49 @@ def _format_mapping_table(df: pd.DataFrame) -> pd.DataFrame:
                 lambda v: f"{v:+.4f}" if "diff" in col else f"{v:.4f}"
             )
     return formatted
+
+
+MAPPING_COLUMNS = {
+    "distilbert_layer": "DistilBERT layer",
+    "rigid_bert_layer": "BERT layer (1:2)",
+    "cka_best_bert_layer": "BERT layer (CKA-best)",
+    "match": "Same?",
+    "cka_best_cka": "CKA",
+    "distilbert_sel": "DistilBERT selectivity",
+    "rigid_sel_diff": "Δ selectivity vs 1:2",
+    "cka_best_sel_diff": "Δ selectivity vs CKA-best",
+}
+
+
+def _compact_mapping_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Demo-sized view of the mapping table: layers, match flag, CKA and selectivity deltas.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Raw mapping table from ``build_layer_mapping_table``.
+
+    Returns
+    -------
+    pd.DataFrame
+        The columns of ``MAPPING_COLUMNS`` that exist, plus ``match`` ("✓" when both mappings agree).
+    """
+    compact = df.copy()
+    if {"rigid_bert_layer", "cka_best_bert_layer"} <= set(compact.columns):
+        same = compact["rigid_bert_layer"].eq(compact["cka_best_bert_layer"])
+        compact["match"] = same.map({True: "✓", False: "off by "}) + (
+            (compact["cka_best_bert_layer"] - compact["rigid_bert_layer"]).abs().round().astype(int).astype(str).where(~same, "")
+        )
+    return compact[[column for column in MAPPING_COLUMNS if column in compact.columns]]
+
+
+MAPPING_COLUMN_CONFIG = {
+    "distilbert_layer": st.column_config.NumberColumn(MAPPING_COLUMNS["distilbert_layer"], format="%d"),
+    "rigid_bert_layer": st.column_config.NumberColumn(MAPPING_COLUMNS["rigid_bert_layer"], format="%d"),
+    "cka_best_bert_layer": st.column_config.NumberColumn(MAPPING_COLUMNS["cka_best_bert_layer"], format="%d"),
+    "match": st.column_config.TextColumn(MAPPING_COLUMNS["match"]),
+    "cka_best_cka": st.column_config.NumberColumn(MAPPING_COLUMNS["cka_best_cka"], format="%.3f"),
+    "distilbert_sel": st.column_config.NumberColumn(MAPPING_COLUMNS["distilbert_sel"], format="%.3f"),
+    "rigid_sel_diff": st.column_config.NumberColumn(MAPPING_COLUMNS["rigid_sel_diff"], format="%+.3f"),
+    "cka_best_sel_diff": st.column_config.NumberColumn(MAPPING_COLUMNS["cka_best_sel_diff"], format="%+.3f"),
+}

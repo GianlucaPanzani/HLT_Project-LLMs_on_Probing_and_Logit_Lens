@@ -8,6 +8,7 @@ import streamlit as st
 
 from lib.paths import ROOT, probing_result_path
 from lib.registry import get_model_spec, get_treebank_spec
+from tabs.ui import model_label
 from viz.probing_plots import plot_layer_curves
 
 PROBING_DIR = probing_result_path("bert", "ewt", "linear", "pretrained", "first").parent
@@ -148,11 +149,11 @@ def _plot_curves(
         if not figure.data:
             figure.update_layout(curves.layout)
         trace = curves.data[0]
-        trace.name = f"{model} · {init}"
+        trace.name = f"{model_label(model)} · {init}"
         trace.legendgroup = trace.name
         trace.line.dash = "solid" if init == "pretrained" else "dash"
         trace.hovertemplate = (
-            f"{trace.name}<br>{x}=%{{x}}<br>{METRICS[metric]}=%{{y:.4f}}<extra></extra>"
+            f"{trace.name}<br>{x}=%{{x{':.2f' if x == 'tau' else ''}}}<br>{METRICS[metric]}=%{{y:.4f}}<extra></extra>"
         )
         figure.add_trace(trace)
         if show_layer_zero:
@@ -169,7 +170,16 @@ def _plot_curves(
                 },
                 hovertemplate=f"{trace.name} · layer 0<br>value=%{{y:.4f}}<extra></extra>",
             ))
-    figure.update_layout(height=500, legend_title_text="Model · initialization")
+    task_names = {"upos": "Current word's UPOS", "upos_next": "Next word's UPOS"}
+    figure.update_layout(
+        height=500,
+        legend_title_text="Model · initialization",
+        title=f"{task_names.get(task, task)}: {METRICS[metric]}",
+        legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "x": 0, "title_text": ""},
+        margin={"t": 90},
+    )
+    if x == "tau":
+        figure.update_xaxes(hoverformat=".2f")
     if x == "tau":
         figure.update_xaxes(range=[0, 1])
     if metric != "selectivity":
