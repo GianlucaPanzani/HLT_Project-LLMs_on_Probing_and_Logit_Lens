@@ -1,0 +1,5 @@
+== Control tasks and baselines in linguistic probing
+
+#cite(<hewitt2019>, form: "prose") introduced word-type control tasks to test how well a probe can learn arbitrary labels from representations that retain lexical identity. They define selectivity as the difference in accuracy between the linguistic task and its control. #cite(<zhang2018>, form: "prose") showed that untrained representations can support syntactic classification when word identity is recoverable. #cite(<cao2021>, form: "prose") found that resetting BERT's encoder and embeddings reduced part-of-speech probing accuracy. Together, these studies motivate evaluating pretrained contextual representations alongside non-contextual and untrained baselines.
+
+#cite(<alammar2021>, form: "prose") assesses part-of-speech decodability across BERT layers using hidden states and word-type controls. #cite(<li2022>, form: "prose") compare linear and nonlinear probes for GPT-2 and show that control-task performance can depend on the underlying representation. These studies provide qualitative points of comparison for our layer profiles and probe architectures under different datasets and fitting procedures.

@@ -2,9 +2,12 @@
 
 Run from the repository root:
     PYTHONPATH=src python scripts/12_plot_probing.py
+For the report's SVG files:
+    PYTHONPATH=src python scripts/12_plot_probing.py --formats svg --output-dir docs/results/figures/ws1
 """
 
 import argparse
+from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -338,7 +341,7 @@ def build_baseline_figure(
 
 
 def main() -> None:
-    """Read results, build the four figures and export PNG and HTML."""
+    """Read results, build the four figures and export the selected formats."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--models",
@@ -348,6 +351,8 @@ def main() -> None:
     )
     parser.add_argument("--train-treebank", default="ewt")
     parser.add_argument("--eval-treebank", default="ewt")
+    parser.add_argument("--formats", nargs="+", choices=("html", "png", "svg"), default=("html", "png", "svg"))
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "results" / "figures" / "ws1")
     args = parser.parse_args()
 
     if len(set(args.models)) != len(args.models):
@@ -382,7 +387,7 @@ def main() -> None:
         ),
     }
 
-    output_dir = ROOT / "results" / "figures" / "ws1"
+    output_dir = args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
     prefix = (
         f"{'_vs_'.join(args.models)}"
@@ -398,14 +403,13 @@ def main() -> None:
             )
         )
 
-        html_path = output_dir / f"{prefix}__{name}.html"
-        png_path = output_dir / f"{prefix}__{name}.png"
-
-        figure.write_html(html_path, include_plotlyjs=True)
-        print(f"Wrote {html_path}")
-
-        figure.write_image(png_path, scale=2)
-        print(f"Wrote {png_path}")
+        for extension in args.formats:
+            path = output_dir / f"{prefix}__{name}.{extension}"
+            if extension == "html":
+                figure.write_html(path, include_plotlyjs=True)
+            else:
+                figure.write_image(path, scale=2 if extension == "png" else 1)
+            print(f"Wrote {path}")
 
 
 if __name__ == "__main__":

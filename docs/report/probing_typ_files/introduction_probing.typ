@@ -1,0 +1,3 @@
+== Layer-wise decoding of grammatical categories
+
+Supervised probing measures which linguistic properties can be recovered from a model's hidden states. We use UPOS tagging to study how grammatical categories become accessible across layers of two frozen language models. The current-word task traces how decodability changes with depth. The next-word task examines representations with different access to context, using bidirectional BERT and causal GPT-2. We compare both models with embedding-layer and random-initialization baselines, then examine whether a higher-capacity probe improves accuracy on the linguistic task relative to a matched control.

@@ -1,0 +1,7 @@
+== Interpreting layer-wise selectivity and context access
+
+The separation between accuracy and selectivity peaks in BERT is consistent with the hidden-state results of #cite(<alammar2021>, form: "prose"), who uses a different evaluation protocol. The comparison with random backbones supports the contribution of pretrained weights to selectivity. The relatively high layer-0 accuracies also suggest that embedding representations already contain cues associated with UPOS, such as lexical identity. An improvement over layer 0 measures the benefit of contextual-layer features under the probe and leaves open which cues drive the gain.
+
+The MLP results are qualitatively consistent with #cite(<li2022>, form: "prose"), who observe a larger gain in control accuracy than in part-of-speech accuracy for GPT-2 probes on OntoNotes. Control accuracy reflects both probe capacity and the accessibility of word identity in the representation. The selectivity ranking therefore applies to the two fitted probe architectures and the specific word-type control used here.
+
+The next-word comparison is asymmetric because only BERT has access to the target word. Differences in tokenization, pooling, and pretraining also limit attribution of the observed gap to attention direction alone. In the current-word task, first-subword pooling can limit the lexical evidence available to GPT-2 when a word is split into multiple subwords. All layer maxima are descriptive estimates from one seed and one test treebank.
