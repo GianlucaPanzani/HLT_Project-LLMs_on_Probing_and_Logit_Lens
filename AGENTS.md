@@ -4,7 +4,6 @@
 1. The issue you are working on. It lists context, dependencies, files to create, steps, edge cases and acceptance criteria.
 2. [docs/CONTRACTS.md](docs/CONTRACTS.md): registries, file formats, alignment rules and the Python signatures other tasks depend on. If the issue and the contract disagree, the contract wins.
 3. [PROPOSAL.md](PROPOSAL.md): the research goals and the formulas (section 5).
-4. [docs/TODO.md](docs/TODO.md): who owns what, and the timeline.
 
 ## Environment
 - Python 3.11. `pip install -r requirements.txt`.
@@ -33,7 +32,7 @@
 ## Pull requests
 - One PR per issue, branch name `<issue-id>-<short-name>` (for example `e1-alignment`), PR description starting with `Closes #<number>`.
 - Tick the acceptance criteria in the issue (or list them in the PR) and paste the command output that proves them.
-- Do not commit anything under `data/`, `features/`, `results/` or `checkpoints/`. Say in the PR where large outputs were uploaded.
+- Commit experimental results and plots under `results/`. Keep `data/`, `features/` and `checkpoints/` on external storage and document their retrieval.
 - Changing `docs/CONTRACTS.md` needs its own PR approved by another member.
 
 ## When something is unclear

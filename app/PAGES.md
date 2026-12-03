@@ -1,9 +1,6 @@
 # Streamlit pages and helpers
 
-This document defines the target organization for A5 and the page issues. It
-does not imply that every reserved page or the sidebar router is already
-implemented. Ownership and scheduling are also recorded in
-[docs/TODO.md](../docs/TODO.md#74-interfaces-and-conflict-avoidance).
+This document describes the demo architecture, page interfaces and loading rules.
 
 ## UI and helper separation
 
@@ -83,3 +80,7 @@ Moving UI code must preserve the existing helper behavior and result formats.
   read-out (first layer from which the final prediction no longer changes).
 - New pages: add a one-line question under the title and a "How to read this page" expander with a `PAGE_GUIDES` entry.
 
+
+## Regenerating compression results
+
+`scripts/21_compression_report.py` overwrites `docs/results/ws2_compression.md`. Preserve any manually added interpretation when regenerating that file. Test helpers with synthetic inputs and execute page files to test UI behavior.

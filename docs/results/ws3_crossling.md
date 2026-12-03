@@ -61,4 +61,4 @@ Paired monolinguals track each other closely; Delta CoG does not support a large
 | Figures (contract) | `results/figures/ws3/*.png` |
 | Tests | `tests/test_delta_cog.py` |
 
-Large parquet outputs are on Hugging Face `hlt-group11/features` under `results/x5_crossling/` (not committed to Git).
+Large parquet outputs are on Hugging Face `hlt-group11/features` under `results/x5_crossling/` as an external archive. The delivery branch includes the merged probing results and summaries under `results/`.

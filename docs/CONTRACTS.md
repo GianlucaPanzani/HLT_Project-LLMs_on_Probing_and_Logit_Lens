@@ -3,7 +3,7 @@
 This file is the single source of truth shared by all tasks. If an issue and this file disagree, this file wins; fix the issue.
 Changing anything here requires a PR that touches only this file, approved by one other member, and a note in every affected issue.
 
-All paths are relative to the repository root. `data/`, `features/`, `results/` and `checkpoints/` are gitignored (large files live on the team's shared storage).
+All paths are relative to the repository root. `data/`, `features/` and `checkpoints/` are gitignored (large files live on the team's shared storage). Experimental results under `results/` are versioned with the project.
 Code imports shared modules as `from lib.<module> import ...` with `PYTHONPATH=src`.
 
 ## 1. Registries

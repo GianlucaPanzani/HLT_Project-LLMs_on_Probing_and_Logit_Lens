@@ -34,9 +34,9 @@ All horizontal axes use `tau = layer / 12`, including the embedding output at la
 
 ## 2. Current-word UPOS: where does selective information emerge?
 
-![BERT and GPT-2 current-word UPOS accuracy, control accuracy and selectivity](../../results/figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_curves.png)
+![BERT and GPT-2 current-word UPOS accuracy, control accuracy and selectivity](figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_curves.png)
 
-[Interactive figure](../../results/figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_curves.html).
+[Interactive figure](figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_curves.html).
 
 | Model | Best accuracy | Accuracy peak layer | Selectivity peak layer (`tau`) | Accuracy at selectivity peak | Control at selectivity peak | Maximum selectivity |
 | :-- | --: | --: | :-- | --: | --: | --: |
@@ -51,9 +51,9 @@ Thus, the late layers separate the linguistic task from the arbitrary type-label
 
 ## 3. Next-word UPOS: what changes with causal versus bidirectional context?
 
-![BERT and GPT-2 next-word UPOS accuracy, control accuracy and selectivity](../../results/figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_next_curves.png)
+![BERT and GPT-2 next-word UPOS accuracy, control accuracy and selectivity](figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_next_curves.png)
 
-[Interactive figure](../../results/figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_next_curves.html).
+[Interactive figure](figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_next_curves.html).
 
 | Model | Best accuracy | Accuracy peak layer | Selectivity peak layer (`tau`) | Accuracy at selectivity peak | Control at selectivity peak | Maximum selectivity |
 | :-- | --: | --: | :-- | --: | --: | --: |
@@ -70,9 +70,9 @@ Relative to current-word probing, the selectivity peak moves earlier in both mod
 
 ## 4. Baselines: how much comes from lexical lookup and pretraining?
 
-![Pretrained and random-weight UPOS accuracy with layer-0 references](../../results/figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_baselines.png)
+![Pretrained and random-weight UPOS accuracy with layer-0 references](figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_baselines.png)
 
-[Interactive figure](../../results/figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_baselines.html).
+[Interactive figure](figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_baselines.html).
 
 | Model | Pretrained layer 0 | Best pretrained accuracy (layer) | Gain over pretrained layer 0 | Random layer 0 | Random layer 12 |
 | :-- | --: | :-- | --: | --: | --: |
@@ -87,9 +87,9 @@ The random baselines therefore support a benefit from pretrained weights over th
 
 ## 5. Linear versus MLP: more linguistic selectivity or more control fitting?
 
-![Linear and MLP UPOS accuracy, control accuracy and selectivity](../../results/figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_linear_vs_mlp.png)
+![Linear and MLP UPOS accuracy, control accuracy and selectivity](figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_linear_vs_mlp.png)
 
-[Interactive figure](../../results/figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_linear_vs_mlp.html).
+[Interactive figure](figures/ws1/bert_vs_gpt2__ewt__ewt__seed42__upos_linear_vs_mlp.html).
 
 The MLP increases the best task accuracy from 95.19% to 95.80% for BERT and from 93.44% to 93.85% for GPT-2. Those are comparisons of each probe's own maximum; BERT's accuracy peak shifts from layer 6 to 8, while GPT-2's remains at layer 8. The layer-matched comparison at each model's shared selectivity peak is:
 
@@ -140,6 +140,6 @@ The first command updates `results/summary/cog.parquet`; the plotting script com
 
 The PNG of the linear/MLP comparison currently has overlapping CoG annotations. The exact values are given in section 6; the annotation placement should be adjusted before the final presentation.
 
-Artifacts under `results/` are gitignored; the version-controlled report is `docs/results/ws1_probing.md`. Share the generated figures through the team's storage and record their location in the P6 PR. The relative figure links resolve after the artifacts have been downloaded or regenerated locally; the generated files must not be committed. `scripts/13_push_probing_results.py` uploads only probing parquets, so it does not publish these figures.
+Experimental metrics and predictions under `results/`, and the figures under `docs/results/figures/`, are included in Git. The plotting command writes regenerated figures to `results/figures/ws1/`. `scripts/13_push_probing_results.py` uploads probing Parquets to Hugging Face.
 
 The P7 audit verified all 15 local probing files against shared snapshot `7587960472da41ccea0ebab41e1249137c3988ff` of `hlt-group11/features`, checked all 708 rows for complete task/control pairs and matching sample counts, and read the 33 associated feature metadata files. The [baseline audit](../../src/ws1_probing/BASELINES.md) records exact retrieval instructions and the remaining provenance gaps: the result schema does not preserve original run/input commits, immutable checkpoint revisions or selected row IDs. This snapshot is an artifact reference, not proof of a fully reconstructed historical run.

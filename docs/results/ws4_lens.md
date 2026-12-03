@@ -33,7 +33,7 @@ The **commitment layer** of a curve is defined as the first layer $l^*$ reaching
 
 ## 2. GPT-2 Overlay Curves (English, PUD EN)
 
-![GPT-2 Overlay Curves](../../results/figures/ws4/gpt2_overlay.png)
+![GPT-2 Overlay Curves](figures/ws4/gpt2_overlay.png)
 
 *Figure 1: (a) Probing selectivity for next-token UPOS vs. Lens UPOS Bridge accuracy (dashed) and exact Token Top-1 accuracy (solid) over relative depth $\tau$. (b) Information dynamics: Shannon entropy $H$ (solid, left axis) and KL divergence to final layer $D_{\mathrm{KL}}(P_L \parallel P_l)$ (dotted, right axis).*
 
@@ -41,7 +41,7 @@ The **commitment layer** of a curve is defined as the first layer $l^*$ reaching
 
 ## 3. GePpeTto Overlay Curves (Italian, PUD IT)
 
-![GePpeTto Overlay Curves](../../results/figures/ws4/geppetto_overlay.png)
+![GePpeTto Overlay Curves](figures/ws4/geppetto_overlay.png)
 
 *Figure 2: (a) Probing selectivity for next-token UPOS vs. Lens UPOS Bridge accuracy (dashed) and exact Token Top-1 accuracy (solid) over relative depth $\tau$. (b) Information dynamics: Shannon entropy $H$ (solid, left axis) and KL divergence to final layer $D_{\mathrm{KL}}(P_L \parallel P_l)$ (dotted, right axis).*
 
@@ -84,7 +84,7 @@ The **commitment layer** of a curve is defined as the first layer $l^*$ reaching
 
 ### Question 3: How does the trajectory differ across languages (English vs. Italian)?
 
-![Cross-Linguistic Comparison](../../results/figures/ws4/crossling_gpt2_vs_geppetto.png)
+![Cross-Linguistic Comparison](figures/ws4/crossling_gpt2_vs_geppetto.png)
 
 *Figure 3: Cross-linguistic comparison between GPT-2 (English) and GePpeTto (Italian). (a) Next-token UPOS probing selectivity with Center of Gravity markers. (b) Tuned Lens UPOS Bridge accuracy with commitment markers. (c) Tuned Lens exact Token Top-1 accuracy. (d) Tuned Lens prediction entropy (solid) and KL divergence to final layer (dotted).*
 

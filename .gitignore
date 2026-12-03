@@ -1,5 +1,4 @@
 /data/
-/results/
 /features/
 /checkpoints/
 __pycache__/
@@ -8,3 +7,9 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 .python-version
+/.cache/huggingface/
+/.pytest_cache/
+/.ruff_cache/
+/.vscode/settings.json
+/scratch/
+/docs/TODO.md
