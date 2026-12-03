@@ -69,6 +69,3 @@ PYTHONPATH=src python scripts/40_crossling_report.py
 
 These refresh commands replace local outputs. Review changes before committing updated results.
 
-## Report and poster
-
-Report materials belong under `docs/report/`. The completed probing text, Typst sources, bibliography, SVG figures and `docs/report/Academic Research Poster - A1.pdf` are currently on the local `r1-probing-report` branch. They still need integration into this delivery branch. The Markdown section files in this checkout are placeholders.

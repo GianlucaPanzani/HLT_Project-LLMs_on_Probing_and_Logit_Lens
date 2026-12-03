@@ -6,20 +6,28 @@ Copia il testo da **Incarico** fino alla fine e invialo a Codex dalla root del p
 
 Esegui la pulizia di consegna sul branch `cleaning-branch`, in un unico intervento. Applica le modifiche, verifica il risultato, crea un solo commit di pulizia e pubblicalo su `origin/cleaning-branch`. Il merge su `main` resta al gruppo. Limita la pulizia ai percorsi e agli interventi elencati sotto.
 
-Il report finale è stato scritto e costituisce il riferimento per la descrizione del progetto, gli esperimenti, i risultati e le conclusioni. Rimuovi dalla repository le copie dei dati dei risultati, i grafici intermedi e i resoconti che ripetono questi contenuti. Conserva gli approfondimenti tecnici utili a capire l’implementazione e a riprodurre gli esperimenti, anche quando includono piccoli esempi numerici o verifiche. La presenza di numeri in una nota tecnica, da sola, non ne giustifica la rimozione.
+**La consegna deve includere su GitHub i risultati degli esperimenti**, compresi Parquet delle metriche e delle predizioni, riepiloghi, grafici di ogni formato, schede dei risultati e notebook con tutte le celle e gli output salvati. Il report finale è il riferimento principale per leggere il progetto. I risultati e gli approfondimenti tecnici lo accompagnano.
 
-Le directory locali `data/`, `features/`, `results/` e `checkpoints/` contengono anche input necessari alla pipeline e alla demo. Escludile dalla consegna Git e mantieni disponibili le copie locali e le istruzioni per recuperarle. La pulizia deve preservare il funzionamento del codice con i suoi dati esterni e il funzionamento dei test sintetici in un clone privo di artefatti sperimentali.
+I dati usati per addestrare i probes, le word table e le features estratte restano disponibili su Hugging Face e nelle copie locali, esclusi da Git. Anche i checkpoint dei modelli e le cache continuano a essere recuperati tramite i meccanismi esistenti. La distinzione dipende dal contenuto e dall’uso del file. I Parquet sotto `results/` descrivono gli esiti degli esperimenti e devono essere pubblicati.
 
-### 1. Verifica il punto di partenza e individua il report
+Le rimozioni riguardano il TODO di sviluppo, gli strumenti una tantum e le impostazioni personali elencati sotto. Questa versione sostituisce le precedenti indicazioni di rimuovere i risultati, ignorare `docs/results/` o svuotare gli output dei notebook.
 
-- Il piano è stato preparato sul commit `da99902`. Controlla `git status --short --branch`, `git diff`, `git diff --cached` e `git ls-files`. Lavora su `cleaning-branch`. Riesamina i candidati se il branch è avanzato o i file hanno contenuti nuovi. Conserva e segnala eventuali dipendenze aggiuntive effettive.
-- Individua il report finale, il poster e i relativi sorgenti e asset. Nel checkout esaminato i quattro Markdown sotto `docs/report/` sono vuoti. Sul branch locale `r1-probing-report` sono invece presenti contenuti di probing, il poster A1, sorgenti Typst, bibliografia e SVG. Puoi controllarli con `git diff --name-status HEAD r1-probing-report -- docs/report docs/results/figures/ws1`, se il riferimento è disponibile. Registra i percorsi effettivi del materiale finale. Riporta nel resoconto se il report completo deve ancora essere integrato dal progetto condiviso o da un altro branch. Usa riferimenti verificati per aggiornare i collegamenti.
-- Cerca i consumatori dei candidati con `git grep`, includendo notebook, Markdown, sorgenti del report e configurazioni. Controlla anche i percorsi costruiti a runtime in `scripts/`, `src/` e `app/`. Distingui input letti dal codice, output rigenerabili, citazioni testuali e immagini richieste dal report. Escludi questo piano dalla ricerca.
-- Nel checkout esaminato erano già modificati `docs/results/figures/ws3/delta_cog.png` e `docs/results/figures/ws3/selectivity_pairs.png`. La loro rimozione dall’indice è prevista, ma deve preservare i byte locali correnti. Conserva anche gli altri lavori locali. Usa staging per percorso. Evita `git clean`, ripristini globali, riscritture della cronologia e push forzati.
+### 1. Verifica lo stato iniziale
 
-### 2. Aggiungi queste regole al `.gitignore` della root
+- Il piano è stato aggiornato sul commit `79b1e1a`. Controlla `git status --short --branch`, `git diff`, `git diff --cached` e `git ls-files`. Lavora su `cleaning-branch` e riesamina i candidati se il branch è avanzato.
+- Individua report, poster e relativi sorgenti. Nel checkout esaminato i quattro Markdown sotto `docs/report/` sono vuoti. Sul branch locale `r1-probing-report` esistono contenuti di probing, il poster A1, sorgenti Typst, bibliografia e SVG. Verifica con `git diff --name-status HEAD r1-probing-report -- docs/report docs/results/figures/ws1`, se il riferimento è disponibile. Proteggi questi materiali e segnala quelli finali ancora da integrare dal progetto condiviso o da un altro branch.
+- Cerca i consumatori dei candidati con `git grep`, includendo notebook, documentazione, sorgenti del report e configurazioni. Controlla anche i percorsi costruiti a runtime in `scripts/`, `src/` e `app/`. Escludi questo piano dalla ricerca.
+- Conserva le modifiche locali preesistenti. Usa staging per percorso. Le modifiche ai risultati rientrano nella consegna dopo averne verificato contenuto e provenienza. Evita `git clean`, ripristini globali, riscritture della cronologia e push forzati.
 
-Aggiungi solo le righe mancanti. I percorsi sono relativi alla root.
+### 2. Aggiorna il `.gitignore`
+
+**Rimuovi la regola `/results/`**. Rimuovi anche le seguenti regole se sono state introdotte eseguendo una versione precedente del piano.
+
+- `/docs/results/figures/`, incluse eventuali regole sui singoli HTML o altri formati.
+- `/docs/results/ws1_probing.md`, `/docs/results/ws2_compression.md`, `/docs/results/ws3_crossling.md`, `/docs/results/ws4_lens.md`.
+- `/interpretazione_risultati/` e `/interpretazione_risultati/analisi_risultati_con_referenze.md`.
+
+Aggiungi solo le righe mancanti del blocco seguente.
 
 ```gitignore
 /.cache/huggingface/
@@ -27,112 +35,83 @@ Aggiungi solo le righe mancanti. I percorsi sono relativi alla root.
 /.ruff_cache/
 /.vscode/settings.json
 /scratch/
-/interpretazione_risultati/analisi_risultati_con_referenze.md
-/docs/results/figures/
-/docs/results/ws1_probing.md
-/docs/results/ws2_compression.md
-/docs/results/ws3_crossling.md
-/docs/results/ws4_lens.md
+/docs/TODO.md
 ```
 
-Mantieni anche le regole esistenti, comprese `/data/`, `/features/`, `/results/` e `/checkpoints/`. Verifica con `git ls-files` se qualche loro contenuto è già tracciato e, in quel caso, toglilo dall’indice conservandolo sul disco. Nel commit esaminato queste quattro directory non contengono file tracciati.
+Mantieni le regole esistenti per `/data/`, `/features/`, `/checkpoints/`, cache Python, ambienti virtuali, checkpoint automatici Jupyter e `.DS_Store`. Conserva tracciabili tutti i formati dei risultati, inclusi `.parquet`, `.html`, `.png`, `.svg`, `.pdf` e `.ipynb`.
 
-Usa le regole specifiche per i quattro resoconti. `docs/results/ws3_italian_notes.md` deve restare tracciabile. Anche `interpretazione_risultati/analisi_jacobian_lens.md` deve restare tracciabile. PDF finali, sorgenti Typst e LaTeX, bibliografie e immagini necessarie a compilare i materiali di consegna devono poter essere versionati.
+Le word table si trovano normalmente in `data/processed/{treebank}_{split}.parquet`, mentre le rappresentazioni estratte sono sotto `features/`, anche in formati diversi da Parquet. Verifica il contenuto e i lettori effettivi se incontri dati di training fuori da questi percorsi. In quel caso aggiungi un’esclusione mirata al percorso dell’input e documenta come recuperarlo da HF. Evita esclusioni generiche come `*.parquet`, che nasconderebbero anche i risultati.
 
-### 3. Togli dal branch questi file mantenendoli sul disco
+### 3. Aggiungi e conserva i risultati su GitHub
 
-Usa `git rm --cached -- <percorso>` per i file ancora tracciati e `git rm -r --cached -- <directory>` per le directory elencate. Esegui prima gli interventi di preservazione e aggiornamento dei riferimenti descritti al punto 5. Per i file con modifiche locali, controlla il diff e conserva una copia locale prima di intervenire sull’indice.
+Il controllo locale ha trovato circa **25 MiB** sotto `results/`, comprendenti 32 Parquet e due PNG. Circa 24,4 MiB sono predizioni delle lenses per posizione, in `results/lens/tokens/`. Questi file contengono risultati da includere. Nel commit esaminato i dati di training e le features non risultano tracciati.
 
-| Percorso | Motivo e contenuti da preservare |
+| Percorso da includere | Contenuto verificato |
 | --- | --- |
-| `.vscode/settings.json` | Preferenze dell’estensione Python di VS Code per Conda. |
-| `scratch/append_sections_nb.py` | Script una tantum che riscrive sezioni del notebook di overlay. |
-| `scratch/update_nb_layers.py` | Script che modifica celle dello stesso notebook. |
+| `results/probing/` | 20 Parquet con accuracy, task, configurazioni, layer, seed e iperparametri dei probes. |
+| `results/summary/` | `cog.parquet`, `delta_cog.parquet` e `delta_cog_by_seed.parquet`. |
+| `results/cka/` | `bert__vs__distilbert__ewt.parquet`, con la matrice di similarità dei layer. |
+| `results/lens/` | Cinque Parquet delle metriche aggregate delle lenses. |
+| `results/lens/tokens/` | Tre Parquet con predizioni e metriche per posizione, token e layer. |
+| `results/figures/` | Tutte le figure presenti, comprese le copie in `ws3/` e gli eventuali altri workstream. |
+| `docs/results/` | Tutti i resoconti, le note e le figure già distribuiti con il progetto. |
+| `interpretazione_risultati/` | Entrambe le analisi esistenti, con risultati, riferimenti e approfondimenti. |
+| `notebooks/` | Tutti i notebook completi di codice, testo, grafici, tabelle, output salvati e metadati associati. |
+
+I conteggi descrivono il checkout esaminato. Includi anche altri risultati validi presenti al momento dell’esecuzione, dopo averne verificato il contenuto. Conserva gli HTML self-contained di Plotly, `docs/results/figures/ws1/p5_gpt2_upos_next.png`, le figure intermedie e tutte le versioni PNG, SVG o PDF disponibili. Mantieni le copie nei percorsi esistenti quando sono usate da script, documenti o report.
+
+Dopo l’inventario, aggiungi le directory dei risultati con `git add -- results docs/results interpretazione_risultati notebooks`. Controlla l’elenco nell’indice per escludere cache, file di sistema e input di training fuori posto. Verifica con `git check-ignore -v` che i risultati attesi siano effettivamente tracciabili. Se i risultati erano stati tolti dall’indice in un tentativo precedente, riaggiungi le copie locali. Se gli output dei notebook erano già stati svuotati, recuperali dalla versione Git precedente alla pulizia, preservando eventuali modifiche successive al codice e al testo delle celle.
+
+Verifica la leggibilità dei Parquet e la coerenza di task, seed e configurazioni con la documentazione. In particolare, il Parquet di BERT italiano deve contenere `upos` e `control` per ISDT e PUD IT, oltre agli eventuali task next-word, e il riepilogo ΔCoG deve includere la coppia BERT/BERT italiano. Conserva tutti i seed disponibili. Evita di sovrascrivere risultati validi con download o rigenerazioni superflui.
+
+### 4. Rimuovi il TODO e i residui di sviluppo
+
+Togli dal branch i seguenti file mantenendo una copia locale con `git rm --cached -- <percorso>`. Le regole del punto 2 impediranno di aggiungerli di nuovo accidentalmente.
+
+| Percorso | Motivo |
+| --- | --- |
+| `docs/TODO.md` | Pianificazione dell’implementazione, assegnazioni, scadenze e checklist di sviluppo superate dalla consegna. |
+| `.vscode/settings.json` | Preferenze personali dell’estensione Python di VS Code. |
+| `scratch/append_sections_nb.py` | Script una tantum per riscrivere sezioni del notebook di overlay. |
+| `scratch/update_nb_layers.py` | Script una tantum per modificare celle dello stesso notebook. |
 | `scratch/build_run_lenses_nb.py` | Generatore di un notebook già tracciato, con un percorso assoluto personale. |
-| `interpretazione_risultati/analisi_risultati_con_referenze.md` | Resoconto generale di risultati e interpretazioni ora trattati nel report. Salva eventuali dettagli tecnici esclusivi secondo il punto 5. |
-| `docs/results/ws1_probing.md` | Resoconto intermedio di probing. Conserva comandi, filtri delle configurazioni e dettagli di riproducibilità che mancano nella documentazione tecnica. |
-| `docs/results/ws2_compression.md` | Resoconto della compressione con tabelle e commenti ai risultati. Lo script 21 può continuare a rigenerarlo localmente. |
-| `docs/results/ws3_crossling.md` | Resoconto dei risultati EN/IT. Conserva i dettagli tecnici sui seed, sui campioni e sulla rigenerazione dei riepiloghi. |
-| `docs/results/ws4_lens.md` | Resoconto delle lenses con tabelle e interpretazioni ora presenti nel report. Conserva eventuali istruzioni di riproducibilità esclusive. |
-| `docs/results/figures/` | Tutte le copie di grafici sperimentali sotto questa directory, in qualunque formato. Trasferisci prima gli asset realmente usati da report e poster secondo il punto 5. |
 
-La rimozione di `docs/results/figures/` comprende le copie in `ws1/`, `ws3/` e `ws4/`, inclusi i quattro HTML Plotly, i PNG, `p5_gpt2_upos_next.png` ed eventuali SVG aggiunti successivamente. Gli artefatti necessari a compilare report e poster vanno salvati nel percorso di consegna prima di togliere queste copie dall’indice.
+Prima di togliere `docs/TODO.md`, verifica le sezioni tecniche, in particolare quelle sulle interfacce e sulla struttura della demo. Trasferisci in `app/PAGES.md` le indicazioni architetturali ancora valide e assenti lì. Trasferisci eventuali comandi di avvio o prerequisiti esclusivi nel README. Conserva le informazioni tecniche utili, eliminando dalla consegna le scadenze e le assegnazioni passate.
 
-### 4. Elimina dal branch e dal working tree i seguenti residui
+Aggiorna i tre riferimenti effettivi al TODO.
 
-Usa `git rm -- <percorso>` sui soli candidati che superano il controllo indicato.
+- In `AGENTS.md`, rimuovi il punto “Read first” dedicato a `docs/TODO.md`.
+- In `README.md`, rimuovi il collegamento “Who does what and when” e il richiamo al TODO nella sezione Workflow.
+- In `app/PAGES.md`, sostituisci il richiamo a `docs/TODO.md#74-interfaces-and-conflict-avoidance` con le istruzioni tecniche direttamente mantenute in quella pagina.
 
-- `src/ws2_compression/.gitkeep`. Il package contiene già `__init__.py`, moduli CKA e documentazione.
-- `docs/report/ws2_compression.md`, `docs/report/ws3_crossling.md`, `docs/report/ws4_lens.md`. Eliminali se sono ancora file di zero byte, privi di modifiche locali e senza un ruolo nell’assemblaggio del report. Se contengono sezioni del report o materiale ancora utile alla consegna, conservali.
+Verifica gli altri riferimenti con `git grep`. Il controllo iniziale ha individuato un solo file TODO tracciato, `docs/TODO.md`. I commenti TODO nel codice richiedono una valutazione individuale e restano fuori dalle rimozioni automatiche.
 
-Proteggi `docs/report/ws1_probing.md` e i sorgenti del report presenti su altri branch. In `r1-probing-report` quel file contiene testo, mentre nel checkout esaminato è vuoto. La verifica del contenuto corrente e della sua provenienza precede qualsiasi rimozione.
+Elimina invece con `git rm -- <percorso>` i seguenti residui, dopo i controlli indicati.
 
-### 5. Conserva gli approfondimenti e correggi i riferimenti
+- `src/ws2_compression/.gitkeep`, perché la directory contiene già moduli e documentazione.
+- `docs/report/ws2_compression.md`, `docs/report/ws3_crossling.md`, `docs/report/ws4_lens.md`, solo se ancora vuoti, privi di modifiche locali e senza un ruolo nell’assemblaggio del report. Conserva qualsiasi contenuto utile alla consegna.
+- Proteggi `docs/report/ws1_probing.md`, per cui esiste una versione contenente testo in `r1-probing-report`.
 
-#### Documentazione tecnica
+### 5. Allinea le istruzioni di consegna e conserva gli approfondimenti
 
-Mantieni i seguenti percorsi e i loro contenuti tecnici.
+La richiesta dell’utente autorizza esplicitamente il caricamento dei risultati su GitHub. Aggiorna le precedenti indicazioni di progetto che li vietavano, limitando la revisione alle frasi coinvolte.
 
-| Percorso | Utilità |
-| --- | --- |
-| `docs/CONTRACTS.md` | Formati, allineamento, firme pubbliche, convenzioni e definizioni delle metriche. |
-| `docs/EXTRACTION.md` | Preparazione dei dati ed estrazione delle rappresentazioni. |
-| `docs/REMOTE_FEATURES.md` | Accesso alle features remote, revisioni e recupero dei dati. |
-| `docs/results/ws3_italian_notes.md` | Multiword tokens, elisioni, clitici, comportamento dei tokenizer e verifiche dell’allineamento. |
-| `interpretazione_risultati/analisi_jacobian_lens.md` | Confronto fra implementazione e paper, gestione della normalizzazione finale, Jacobiano medio e diagnosi matematica dei checkpoint. |
-| `src/ws1_probing/BASELINES.md` e `src/ws1_probing/EVIDENCE.md` | Configurazioni, provenienza, controlli, limiti delle misure e confronto tecnico con la letteratura. |
-| `src/ws2_compression/BASELINES.md` e `src/ws2_compression/EVIDENCE.md` | Provenienza CKA, mapping dei layer, controlli di correttezza, iperparametri e limiti del confronto. |
-| `app/PAGES.md` | Struttura della demo e responsabilità di pagine e helper. |
-| `tests/TESTING_SCRIPTS.md` | Comandi per eseguire suite e benchmark manuali. |
+- `AGENTS.md`. Modifica la regola che vieta di committare tutto ciò che è sotto `results/`. Indica che risultati degli esperimenti e grafici sono versionati, mentre `data/`, `features/` e `checkpoints/` restano su storage esterno.
+- `docs/CONTRACTS.md`. Aggiorna solo la frase iniziale che elenca le directory ignorate, per riflettere la pubblicazione di `results/`. Questo allineamento documentale fa parte dell’intervento richiesto dall’utente. Mantieni schemi, firme, percorsi e definizioni delle metriche.
+- `README.md`. Correggi la descrizione del layout e spiega che i risultati sono inclusi nel clone. Documenta il recupero dei dati di training e dei checkpoint da HF quando serve rieseguire esperimenti o usare le lenses dal vivo. Mantieni i comandi di setup e lancio. Indica il percorso verificato del report finale.
+- `docs/results/ws1_probing.md`. Correggi il paragrafo che dichiara `results/` ignorato e vieta di committare le figure. Verifica i link ai grafici. Se una figura esiste solo sotto `docs/results/figures/ws1/`, usa il percorso relativo `figures/ws1/...` nel Markdown. Conserva i collegamenti ai Parquet quando puntano ai risultati effettivamente aggiunti al branch.
+- Cerca frasi analoghe negli altri documenti e correggi solo quelle incompatibili con la nuova consegna. I percorsi di output degli script restano quelli previsti dalle API.
 
-Nei file misti conserva spiegazioni dell’implementazione, formule, verifiche e riferimenti bibliografici pertinenti. Riduci solo passaggi che duplicano la narrazione generale del report, come i suggerimenti per presentare i risultati. Mantieni hash, seed, configurazioni, identificativi dei dati e piccoli esempi numerici necessari a documentare una verifica. Limita la revisione alle parti coinvolte nella pulizia.
+Conserva `docs/CONTRACTS.md`, `docs/EXTRACTION.md`, `docs/REMOTE_FEATURES.md`, `docs/results/ws3_italian_notes.md`, `interpretazione_risultati/analisi_jacobian_lens.md`, i file `BASELINES.md` ed `EVIDENCE.md` in `src/ws1_probing/` e `src/ws2_compression/`, `app/PAGES.md` e `tests/TESTING_SCRIPTS.md`. Questi documenti spiegano formati, allineamento, controlli, provenienza, riproducibilità e limiti delle implementazioni.
 
-Prima di rimuovere i quattro resoconti, verifica che i loro dettagli tecnici esclusivi siano già coperti dai file sopra. Se mancano comandi o prerequisiti necessari, aggiungili alla documentazione tecnica pertinente. Per le istruzioni comuni di riproducibilità e recupero dei dati della demo usa `README.md`. Evita di ricreare un altro resoconto dei risultati.
+Mantieni anche le schede in `docs/results/`, le analisi e gli output dei notebook come archivio degli esperimenti. Il report può essere collegato come lettura principale. Limita la riduzione del testo a indicazioni organizzative obsolete e spiegazioni generali duplicate, preservando risultati, formule, verifiche, configurazioni e dettagli tecnici. I riferimenti della demo ai resoconti dei risultati continuano ad avere una destinazione disponibile.
 
-#### Asset di report e poster
+Conserva `app/`, `.streamlit/config.toml`, `configs/`, `scripts/`, `src/`, i test, i requisiti Python, la configurazione pytest/Ruff, `.github/`, `PROPOSAL.md` e `docs/report/template/`. Conserva report e poster con bibliografie, sorgenti e asset. Mantieni gli script di trasferimento dati per poter aggiornare o recuperare gli artefatti da HF.
 
-Conserva i PDF finali e i sorgenti con le rispettive dipendenze. Se report o poster usano immagini dentro `docs/results/figures/`, salva solo quelle immagini in `docs/report/images/`, mantenendo le sottodirectory per workstream e i nomi dei file. Aggiorna i percorsi nei sorgenti e versiona le copie sotto `docs/report/images/`. Gli originali sperimentali possono restare locali e ignorati. Mantieni il formato richiesto dai sorgenti esistenti, comprese eventuali versioni SVG.
+### 6. Verifica il contenuto destinato a GitHub e pubblica il branch
 
-Controlla anche i riferimenti ai percorsi `probing/images/` e ai sorgenti presenti in `docs/report/probing_typ_files/` o in altre directory effettive del report. Se i materiali completi sono sul progetto condiviso o su un altro branch, segnala i percorsi ancora da integrare e preserva le copie locali degli asset.
-
-#### Collegamenti e spiegazioni nella demo
-
-Aggiorna i seguenti file per eliminare i riferimenti ai resoconti rimossi e indicare il report finale o la nota tecnica pertinente.
-
-- `app/tabs/ui.py`. Il campo `source` dei sei elementi di `FINDINGS` rimanda ai quattro Markdown da rimuovere. Aggiorna questi riferimenti e il commento che li descrive.
-- `app/pages/05_Linear_vs_MLP.py`. Aggiorna la caption che cita le sezioni 5–6 di `docs/results/ws1_probing.md`.
-- `app/PAGES.md`. Aggiorna la frase che descrive le fonti dei risultati come file sotto `docs/results/`.
-- `src/ws1_probing/BASELINES.md`, `src/ws1_probing/EVIDENCE.md`, `src/ws2_compression/BASELINES.md`, `src/ws2_compression/EVIDENCE.md`. Correggi i collegamenti ai resoconti tolti dal branch. Quando un percorso identifica un output ancora generabile, descrivilo come artefatto locale e riportalo in codice.
-- `docs/TODO.md`. Aggiorna le sole indicazioni che presentano i quattro resoconti come documenti ancora distribuiti. Mantieni i riferimenti organizzativi già usati da `AGENTS.md`, `README.md` e `app/PAGES.md`.
-- `README.md`. Indica il percorso verificato del report e spiega come ottenere i dati esterni prima di avviare la demo. Conserva le istruzioni di setup e lancio.
-
-I riferimenti testuali alle fonti vanno corretti senza cambiare calcoli o risultati mostrati. Cerca anche gli altri riferimenti effettivi ai candidati rimossi. Se il report completo manca dal branch, cita dove possibile una nota tecnica disponibile e segnala il materiale da integrare. Evita link a file assenti.
-
-Gli script che rigenerano i materiali devono continuare a funzionare. In particolare, `scripts/21_compression_report.py` scrive `docs/results/ws2_compression.md` e `scripts/40_crossling_report.py` copia figure in `docs/results/figures/ws3/`. Quegli output saranno ignorati da Git. Conserva le directory create con `mkdir` dagli script e le convenzioni di percorso esistenti.
-
-#### Risultati salvati nei notebook
-
-Rimuovi gli output delle celle di codice e imposta `execution_count` a `null` nei cinque notebook distribuiti, mantenendo codice, ordine delle celle e spiegazioni tecniche.
-
-- `notebooks/matteo_jacobian_lens.ipynb`
-- `notebooks/matteo_logit_lens.ipynb`
-- `notebooks/matteo_overlay_curves.ipynb`
-- `notebooks/matteo_run_lenses.ipynb`
-- `notebooks/matteo_upos_bridge.ipynb`
-
-Rimuovi anche gli eventuali stati dei widget salvati associati agli output. Usa una trasformazione del JSON che preservi gli altri campi e verifica che i notebook restino validi. Conserva gli allegati effettivamente usati nelle celle Markdown. Nel diff devono comparire solo la rimozione dei risultati salvati e i metadati associati.
-
-### 6. Mantieni il codice e il recupero dei dati funzionanti
-
-- Conserva `app/`, `.streamlit/config.toml`, `configs/`, `scripts/`, i moduli in `src/`, i test, i cinque notebook in `notebooks/`, i requisiti Python, la configurazione pytest/Ruff e `.github/`. Includi gli script di trasferimento dati e i test richiamati manualmente, come `tests/tests_probing_fit_benchmark.py`.
-- Conserva `README.md`, `AGENTS.md`, `PROPOSAL.md`, `docs/TODO.md` e `docs/report/template/`, compresi `.tex`, `.sty` e `.bib`. Il proposal contiene specifiche e formule richiamate dai moduli tecnici.
-- Verifica e documenta nel README i comandi esistenti di recupero dei dati della demo. Includi `scripts/14_pull_probing_results.py`, `scripts/15_pull_ws4_lens.py`, il recupero del Parquet CKA e la rigenerazione con `scripts/11_summarize_probing.py` e `scripts/40_crossling_report.py`. Controlla repository, revisioni e flag effettivi, consultando anche `src/ws2_compression/BASELINES.md`. Riporta il requisito di accesso ai dataset privati Hugging Face.
-- I dati sperimentali possono essere recuperati da storage esterno o rigenerati. Una loro copia versionata dentro `docs/` deve essere rimossa o, se indispensabile al report come immagine, trasferita secondo il punto 5. Una copia locale richiesta in input da demo o script deve restare disponibile. Mantieni i test sintetici autonomi.
-
-### 7. Verifica il contenuto che arriverà su GitHub e pubblica il branch
-
-1. Controlla `git diff --cached --name-status` e `git diff --cached --check`. Confronta la lista con i percorsi del piano. Verifica con `git check-ignore -v` i file locali ora ignorati e con `git ls-files` che siano usciti dall’indice. Controlla che la nota italiana, l’analisi tecnica della Jacobian Lens e gli asset di consegna siano ancora tracciati. Lascia questo prompt fuori dal commit di consegna.
-2. Esporta il **contenuto dell’indice** in una directory temporanea vuota con `git checkout-index --all --prefix="$verifica_dir/"`, dove `verifica_dir` è il percorso assoluto restituito da `mktemp -d`. Esegui i controlli dalla copia temporanea con l’ambiente Python 3.11 del progetto. La verifica deve usare il contenuto effettivamente destinato al commit.
-3. Esegui `ruff check src tests scripts app` e `PYTHONPATH=src python -m pytest -q -m "not slow"` dalla copia esportata. Verifica i link della documentazione rimasta e, se i sorgenti completi sono disponibili, compila il report con il tool pertinente. Se un controllo fallisce, confrontalo con lo stesso controllo su una copia pulita del commit iniziale. Correggi le regressioni causate dalla pulizia e riporta gli eventuali errori preesistenti. Nel checkout con i dati già presenti, esegui anche `PYTHONPATH=src python -m pytest -q` e indica test saltati o prerequisiti mancanti.
-4. Verifica la demo con i dati locali già scaricati. Per provare la copia esportata puoi collegarvi temporaneamente le sole directory dati richieste, con accesso in sola lettura ove possibile. Usa Streamlit AppTest o avvia `PYTHONPATH=src streamlit run app/app.py` e prova Probing, Linear vs MLP, Compression, Crossling, Lens Heatmap e mGPT. Per Crossling seleziona BERT/BERT italiano su Own Test e verifica curva IT e tabella ΔCoG. Per Lens Heatmap esegui una frase di prova. Registra eventuali limitazioni di accesso ai dati. Verifica anche le nuove fonti mostrate dalla demo.
-5. Se le verifiche escludono regressioni introdotte dalla pulizia, crea un commit con i soli cambi previsti e fai `git push -u origin cleaning-branch`. Riporta hash, esito del push e dei test, documenti rimossi, approfondimenti mantenuti, asset spostati, dati esterni necessari e materiali finali ancora da integrare. Segnala eventuali modifiche locali pregresse rimaste aperte. Le rimozioni diventano visibili nel contenuto di `cleaning-branch`; la cronologia precedente e gli altri branch restano disponibili.
+1. Controlla `git diff --cached --name-status` e `git diff --cached --check`. Confronta la lista con questo piano. Verifica che `results/` sia nell’indice, che `docs/results/` e i notebook siano completi e che `data/`, `features/`, `checkpoints/`, cache e TODO siano esclusi. Controlla dimensioni e contenuto dei nuovi file. Per i notebook verifica anche che celle e output corrispondano alla versione iniziale, salvo recuperi esplicitamente necessari.
+2. Esporta il **contenuto dell’indice** in una directory temporanea vuota con `git checkout-index --all --prefix="$verifica_dir/"`, dove `verifica_dir` è il percorso assoluto restituito da `mktemp -d`. Usa questa copia per verificare ciò che sarà effettivamente consegnato.
+3. Dalla copia esportata esegui `ruff check src tests scripts app` e `PYTHONPATH=src python -m pytest -q -m "not slow"` nell’ambiente Python 3.11 del progetto. Verifica link, percorsi dei grafici e leggibilità dei Parquet. Se i sorgenti completi sono disponibili, compila il report con il tool pertinente. Confronta eventuali fallimenti con il commit iniziale e correggi le regressioni causate dalla pulizia. Nel checkout completo esegui anche `PYTHONPATH=src python -m pytest -q`, riportando i test saltati e i prerequisiti mancanti.
+4. Verifica le pagine Probing, Linear vs MLP, Compression, Crossling e mGPT usando direttamente i risultati inclusi nella copia esportata. Per Crossling controlla la curva italiana e la tabella ΔCoG della coppia BERT/BERT italiano su Own Test. Per Lens Heatmap usa i checkpoint locali o recuperati con gli script esistenti e prova una frase. Verifica che il README descriva i prerequisiti effettivi di questa pagina. I dati di training possono restare su HF durante la consultazione dei risultati.
+5. Crea un commit con i soli cambi previsti e fai `git push -u origin cleaning-branch`. Verifica che il commit sia presente sul branch remoto. Riporta hash, esito del push e dei test, risultati aggiunti, file tolti, approfondimenti mantenuti, dati lasciati su HF ed eventuali materiali finali ancora da integrare. Segnala le modifiche locali pregresse rimaste aperte.
