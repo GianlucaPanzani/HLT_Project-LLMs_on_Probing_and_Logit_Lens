@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Inside a Language Model: Probing and the Logit Lens"
+type: software
+date-released: 2026-12-03
+url: "https://github.com/GianlucaPanzani/HLT_Project-LLMs_on_Probing_and_Logit_Lens"
+authors:
+  - family-names: Panzani
+    given-names: Gianluca
+  - family-names: Gigante
+    given-names: Filippo
+  - family-names: Salvini
+    given-names: Matteo
+  - family-names: Chinè
+    given-names: Arcangelo
+  - family-names: Czarnecki
+    given-names: Marcin
+keywords:
+  - interpretability
+  - probing
+  - logit lens
+  - tuned lens
+  - transformers
+  - universal dependencies
